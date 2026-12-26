@@ -153,7 +153,7 @@
     if (!all.length) all = EXAMPLES;
     $('openText').innerHTML = list.length ? L('Open', 'افتح') : L('Add your first anime', 'أضف أول أنمي');
     $('endCount').textContent = list.length ? S(`${N(list.filter(on('done')).length, 'anime')} seen`, `شاهدت ${N(list.filter(on('done')).length, 'anime')}`) : '';
-    put('e-next', list.length ? '' : `<div class="acts"><button class="btn" data-act="import">${L('Import my list', 'استورد قائمتي')}</button><button class="btn" data-act="bulk">${L('Paste a list', 'الصق قائمة')}</button></div>`);
+    put('e-next', list.length ? '' : `<div class="acts"><button class="btn" data-act="import">${L('Import my list', 'استورد قائمتي')}</button><button class="btn" data-act="bulk">${L('Paste a list', 'الصق قائمة')}</button><button class="btn" data-act="samples">${L('Try it with sample anime', 'جرّبه بأمثلة')}</button></div>`);
     const key = JSON.stringify(all.map(b => [b.id, b.updated, b.cover.length, b.title]));
     if (key !== shelfKey) { shelfKey = key; shelf.set(all); }
   }
@@ -280,6 +280,7 @@
     if (sel && home) document.querySelector(`#${home} ${sel}`)?.focus({ preventScroll: true });
     if (!$('answer').hidden) answer();
     if ($('look').open) drawLook();
+    $('clearSamples').hidden = !samples().length;
     $('detailsBtn').hidden = !list.some(bare);
     const last = localStorage.getItem('anime-backup');
     $('backupNote').textContent = last ? S(`Last backup: ${new Date(+last).toLocaleDateString()}`, `آخر نسخة: ${new Date(+last).toLocaleDateString(locale)}`) : S('Your anime are stored in this browser only. Save a backup file now and then.', 'أنمياتك محفوظة في هذا المتصفح فقط. احفظ نسخة احتياطية بين حين وآخر.');
@@ -483,6 +484,8 @@
     if (text) hunt(0);
   }
   function say(html) { $('qMsg').innerHTML = html; $('qMsg').hidden = !html; }
+  // Sample anime (js/samples.js) never count as the owner's: a real list replaces them.
+  const samples = () => list.filter(b => b.sample), own = () => list.filter(b => !b.sample);
   const mineOf = p => list.find(x => Match.same(x, p));
   function drawPicks() {
     $('qList').innerHTML = picks.map((p, i) => { const m = mineOf(p); return `<li role="option" id="qo${i}" data-n="${i}" aria-selected="${i === sel}">${thumb(p)}<span><b dir="auto">${esc(p.title)}</b><span>${metaLine(p)}</span></span>${m ? `<em>${S(...STATUS[m.status || 'want'])}</em>` : ''}</li>`; }).join('');
@@ -516,9 +519,10 @@
   const placed = (p, to) => Store.clean({ ...p, ...moved({ status: '', times: 0, started: '', finished: '' }, to), at: 0, added: Date.now() });
   async function quickAdd(p) {
     const m = mineOf(p), to = Q.as.value;
-    if (m && m.status === to) { say(`<b dir="auto">${esc(m.title)}</b><br>${esc(status(m))}`); return; }
-    if (m) { await change(m, moved(m, to)); say(`<b dir="auto">${esc(m.title)}</b><br>${S('Was already here, and moved.', 'كان هنا، وانتقل إلى القائمة الجديدة.')}`); drawPicks(); return; }
-    const [made] = await save([placed(p, to)]);
+    const old = m?.sample ? [m] : [];            // a sample gives way to the real one
+    if (m && !m.sample && m.status === to) { say(`<b dir="auto">${esc(m.title)}</b><br>${esc(status(m))}`); return; }
+    if (m && !m.sample) { await change(m, moved(m, to)); say(`<b dir="auto">${esc(m.title)}</b><br>${S('Was already here, and moved.', 'كان هنا، وانتقل إلى القائمة الجديدة.')}`); drawPicks(); return; }
+    const [made] = await save([placed(p, to)], '', old);
     added.unshift(made.id); say(''); drawAdded(); drawPicks();
     made.anilist ? localise([made.id]) : enrich([made.id]).then(drawAdded);
   }
@@ -541,7 +545,7 @@
   const bulk = $('bulkForm').elements;
   function bulkParse() {
     const add = [], skip = [];
-    for (const title of bulk.list.value.split('\n').map(Match.parseLine).filter(Boolean)) ([...list, ...add].some(x => Match.same(x, { title })) ? skip : add).push({ title });
+    for (const title of bulk.list.value.split('\n').map(Match.parseLine).filter(Boolean)) ([...own(), ...add].some(x => Match.same(x, { title })) ? skip : add).push({ title });
     return { add, skip };
   }
   $('bulkForm').oninput = () => {
@@ -555,7 +559,7 @@
     const { add } = bulkParse(), now = Date.now();
     if (!add.length) return;
     $('bulk').close();
-    const made = await save(add.map((p, i) => ({ ...placed(p, bulk.as.value), added: now - i })), S(`${N(add.length, 'anime')} added. Finding their covers…`, `أضفت ${N(add.length, 'anime')}. نبحث عن أغلفتها…`));
+    const made = await save(add.map((p, i) => ({ ...placed(p, bulk.as.value), added: now - i })), S(`${N(add.length, 'anime')} added. Finding their covers…`, `أضفت ${N(add.length, 'anime')}. نبحث عن أغلفتها…`), samples());
     enrich(made.map(b => b.id));
   };
 
@@ -617,8 +621,9 @@
 
   // ---------- Backup and import ----------
   function backup() {
+    if (samples().length && !own().length) return toast(S('Only sample anime are here, so there is nothing to back up', 'هنا أمثلة فقط، فلا شيء لحفظه'));
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'my-anime', version: 1, saved: new Date().toISOString(), anime: list }, null, 1)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'my-anime', version: 1, saved: new Date().toISOString(), anime: own() }, null, 1)], { type: 'application/json' }));
     a.download = `animaty-${today()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -627,10 +632,10 @@
   }
   async function bringIn(all) {
     const add = [];
-    for (const b of all) if (![...list, ...add].some(x => Match.same(x, b))) add.push(b);
+    for (const b of all) if (![...own(), ...add].some(x => Match.same(x, b))) add.push(b);
     const had = all.length - add.length;
     if (!add.length) return toast(all.length ? S('Those are all here already', 'كلها موجودة هنا') : S('That list is empty', 'القائمة فارغة'));
-    const now = Date.now(), made = await save(add.map((b, i) => ({ ...b, added: now - i })), S(`${N(add.length, 'anime')} added${had ? `, ${had} already here` : ''}`, `أضفت ${N(add.length, 'anime')}${had ? `، و${had} موجودة` : ''}`));
+    const now = Date.now(), made = await save(add.map((b, i) => ({ ...b, added: now - i })), S(`${N(add.length, 'anime')} added${had ? `, ${had} already here` : ''}`, `أضفت ${N(add.length, 'anime')}${had ? `، و${had} موجودة` : ''}`), samples());
     enrich(made.map(b => b.id));
   }
   $('file').onchange = async e => {
@@ -646,7 +651,7 @@
     if (data?.app !== 'my-anime' || !Array.isArray(data.anime)) return toast(S('That isn’t an Animaty backup or a MyAnimeList export.', 'هذا ليس نسخة من أنمياتي ولا ملفًا من MyAnimeList.'));
     // The newer version of each wins, and nothing here is removed.
     const come = data.anime.filter(b => b?.title).map(Store.clean).filter(b => !byId(b.id) || b.updated > byId(b.id).updated);
-    if (come.length) await Store.put(come);
+    if (come.length) { await Store.put(come); await Store.remove(samples().map(b => b.id)); }
     await load();
     toast(come.length ? S(`${N(come.length, 'anime')} restored`, `استُرجع ${N(come.length, 'anime')}`) : S('Everything in that backup is already here', 'كل ما في النسخة موجود هنا'));
   };
@@ -706,6 +711,8 @@
       toast(offline ? OFFLINE() : got ? S(`Found ${N(got, 'anime')}`, `وجدنا ${N(got, 'anime')}`) : S('No sure match. Open one, choose Edit, then Find details.', 'لا مطابقة مؤكدة. افتح أنمي واختر تعديل ثم ابحث عن التفاصيل.'));
     },
     refresh: () => refresh(true),
+    samples: showSamples,
+    'clear-samples': () => save([], S('Sample anime removed', 'أُزيلت الأمثلة'), samples()),
     colours: () => { const yes = document.documentElement.classList.toggle('true-colours'); localStorage.setItem('anime-colours', yes ? 'own' : 'print'); $('colours').setAttribute('aria-pressed', yes); },
     reports: () => Reports.open(), install: () => dispatchEvent(new Event('install')), backup, restore: () => $('file').click(),
   };
@@ -760,18 +767,28 @@
   addEventListener('resize', spy);
   document.fonts?.ready.then(spy);
 
+  // Made-up lists of real anime. An empty library gets them on its own once; after that they come only when asked for.
+  async function showSamples() {
+    const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); }, now = Date.now();
+    const add = SAMPLES.map((b, i) => Store.clean({ ...b, id: 'sample-' + b.anilist, sample: true, started: b.started ? ago(b.started) : '', finished: b.finished ? ago(b.finished) : '', log: (b.log || []).map(([d, n]) => [ago(d), n]), added: now - i }));
+    localStorage.setItem('anime-samples', 'shown');
+    await Store.put(add);
+    await load();
+    toast(S('These are sample anime. Remove them from More.', 'هذه أمثلة. أزلها من المزيد.'));
+    localise(add.map(b => b.id));
+  }
   // The owner's anime (js/myanime.js) go in once per browser, batch by batch, skipping any already here.
   async function mine() {
     const had = +localStorage.getItem('anime-mine') || 0, last = Math.max(0, ...MY_ANIME.map(b => b.batch || 1)), now = Date.now();
     if (had >= last) return;
-    const add = MY_ANIME.filter(b => (b.batch || 1) > had && !list.some(x => Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
-    if (add.length) { await Store.put(add); list.push(...add); render(); enrich(add.map(b => b.id)); }
+    const add = MY_ANIME.filter(b => (b.batch || 1) > had && !own().some(x => Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
+    if (add.length) { const old = samples().map(b => b.id); await Store.put(add); await Store.remove(old); list = own().concat(add); render(); enrich(add.map(b => b.id)); }
     localStorage.setItem('anime-mine', last);
   }
   window.App = { list: () => list, look, toast, status, film, genres, format, days, ymd, ACT, SORT: order };
   Store.onChange(load);
   navigator.storage?.persist?.();
-  load().then(mine).then(() => {
+  load().then(mine).then(() => list.length || localStorage.getItem('anime-samples') ? null : showSamples()).then(() => {
     refresh();
     localise(list.map(b => b.id));
     const what = new URLSearchParams(location.search).get('do');

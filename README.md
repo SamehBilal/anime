@@ -3,7 +3,10 @@
 A personal anime library: what I saw, what I'm watching, and what I want to watch. The sister of the
 [books library](https://github.com/SamehBilal/books), with the same top section and look.
 
-Open `index.html` in a browser. There is nothing to install or build. It starts empty and offers a few ways to fill it.
+Open `index.html` in a browser. There is nothing to install or build.
+
+An empty library shows sample anime once (`js/samples.js`: real titles, invented scores and dates), so every section can be seen.
+**More > Remove the sample anime** clears them. Importing, pasting or restoring your own list replaces them, and they are left out of backups.
 
 ## Sections
 | Section | What goes there | Design from the `templates` repo |
