@@ -43,6 +43,8 @@
   const chip = (act, k, en, ar, n, yes) => `<button type="button" class="chip" data-act="${act}" data-k="${esc(k)}" aria-pressed="${yes}">${L(en, ar)} <i>${n}</i></button>`;
   const empty = (text, as, en, ar) => `<div class="empty"><p>${text}</p>${as ? `<button class="btn cobalt" data-act="quick" data-as="${as}">${L(en, ar)}</button>` : ''}</div>`;
   const more = (act, n) => `<div class="acts rr-more"><button class="btn cobalt" data-act="${act}">${L('Show all', 'اعرض الكل')} <span>(${n})</span></button></div>`;
+  // The Arabic name, from the other names. Persian ones have letters Arabic doesn't.
+  const inArabic = b => /\p{Script=Arabic}/u.test(b.title) ? '' : (b.alt || '').split('|').map(s => s.trim()).find(s => /\p{Script=Arabic}/u.test(s) && !/[\u06a9\u06cc]/.test(s)) || '';
   const opener = b => `<button class="plain" data-act="look" data-id="${b.id}">${esc(b.title)}</button>`;
   const site = u => new URL(u).hostname.replace(/^www\./, '');
   const watchOn = b => b.links.map(l => `<a class="ico i-screen" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" data-tip="${esc(l.name || site(l.url))} ↗" aria-label="${esc(`${l.name || site(l.url)}: ${b.title}`)}"></a>`).join('');
@@ -201,7 +203,7 @@
       : `<div class="want-top"><div class="chips" role="group" aria-label="${S('Show', 'اعرض')}">${tabs.map(([k, en, ar, n]) => chip('wanttab', k, en, ar, n, k === wantFilter)).join('')}</div>${full.length > 1 ? `<button class="btn solid" data-act="lucky">${glyph('dice')}<span>${L('Pick one for me', 'اختر لي')}</span></button>` : ''}</div>
       <div class="mc-grid">${some.map(b => `<article class="mc" data-id="${b.id}" style="--avg:${Cover.tint(b)}">
         <div class="mc-pic" data-act="look" data-id="${b.id}" aria-hidden="true">${Cover.html(b)}</div>
-        <h3 dir="auto">${opener(b)}</h3><p class="prog-note" dir="auto">${metaLine(b)}</p>${b.airing === 'NOT_YET_RELEASED' ? `<p class="lbl">${L('Not out yet', 'لم يُعرض بعد')}</p>` : airs(b) ? `<p class="prog-note">${airs(b)}</p>` : ''}
+        <h3 dir="auto">${opener(b)}</h3>${inArabic(b) ? `<p class="mc-ar" lang="ar" dir="rtl">${esc(inArabic(b))}</p>` : ''}<p class="prog-note" dir="auto">${metaLine(b)}</p>${b.airing === 'NOT_YET_RELEASED' ? `<p class="lbl">${L('Not out yet', 'لم يُعرض بعد')}</p>` : airs(b) ? `<p class="prog-note">${airs(b)}</p>` : ''}
         <div class="acts icos">${ico('start', b, 'Start watching', 'ابدأ المشاهدة', 'play', 'solid')}${ico('done', b, 'I already saw it', 'شاهدته من قبل', 'check')}${ico('top', b, ...(b.top ? ['Take off Up next', 'أزله من التالي', 'starred'] : ['Up next', 'التالي', 'star']))}
           <span class="ico i-flag ${b.level}" data-tip="${esc(b.level ? tip(...LEVELS[rank(b)].slice(1)) : tip('How soon', 'متى'))}"><select data-level data-id="${b.id}" aria-label="${esc(S(`How soon you want to watch ${b.title}`, `متى تريد مشاهدة ${b.title}`))}">${LEVELS.map(([k, en, ar]) => `<option value="${k}"${k === b.level ? ' selected' : ''}>${esc(tip(en, ar))}</option>`).join('')}</select></span>${watchOn(b)}${mover(b)}</div></article>`).join('')}</div>${some.length < full.length ? more('wantall', full.length) : ''}`);
   }
@@ -793,10 +795,18 @@
     const some = MY_ANIME.filter(b => b.last).map(b => own().find(x => !x.last && Match.same(x, b))).filter(Boolean);
     if (some.length) { await quiet(some.map(b => [b.id, { last: true }])); render(); }
   }
+  // Arabic names written in js/myanime.js after they were added here: once, so a name changed by hand stays.
+  async function named() {
+    if (localStorage.getItem('anime-named')) return;
+    const some = MY_ANIME.filter(inArabic).map(b => [own().find(x => Match.same(x, b)), b]).filter(([x, b]) => x && inArabic(x) !== inArabic(b));
+    await quiet(some.map(([x, b]) => [x.id, { alt: [...new Set([...b.alt.split(' | '), ...x.alt.split(' | ')])].filter(Boolean).join(' | ') }]));
+    if (some.length) render();
+    localStorage.setItem('anime-named', 1);
+  }
   window.App = { list: () => list, look, toast, status, film, genres, format, days, ymd, ACT, SORT: order };
   Store.onChange(load);
   navigator.storage?.persist?.();
-  load().then(mine).then(lasts).then(() => list.length || localStorage.getItem('anime-samples') ? null : showSamples()).then(() => {
+  load().then(mine).then(lasts).then(named).then(() => list.length || localStorage.getItem('anime-samples') ? null : showSamples()).then(() => {
     refresh();
     localise(list.map(b => b.id));
     const what = new URLSearchParams(location.search).get('do');
