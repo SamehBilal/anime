@@ -107,9 +107,11 @@ html[dir=rtl] :is(.tk-in, .tk-stub) { direction: rtl; }
 /* Each name under its cover, below the board. */
 .rr-row { margin-bottom: 0; }
 .rr-names { display: flex; justify-content: center; gap: calc(var(--size) * .17); padding: 11px calc(var(--size) * .14) 0; margin-bottom: 34px; }
-.rr-names span { flex: none; width: var(--size); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; text-align: center; font: 600 14.5px/1.3 var(--serif); cursor: pointer; }
+.rr-names span { flex: none; width: var(--size); text-align: center; font: 600 14.5px/1.3 var(--serif); cursor: pointer; }
+.rr-names b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; font: inherit; }
+.rr-names [lang=ar] { margin-top: 3px; font-size: 17px; line-height: 1.2; color: var(--soft-ink); }
 .rr-names span:hover { text-decoration: underline; text-underline-offset: .15em; }
-@media (max-width: 560px) { .rr-names { padding-top: 8px; margin-bottom: 24px; } .rr-names span { font-size: 12.5px; -webkit-line-clamp: 6; } }
+@media (max-width: 560px) { .rr-names { padding-top: 8px; margin-bottom: 24px; } .rr-names span { font-size: 12.5px; } .rr-names b { -webkit-line-clamp: 6; } .rr-names [lang=ar] { font-size: 15px; } }
 .rr-marks i { min-width: 24px; height: 24px; border-radius: 50%; font-size: 12px; }
 .rr-marks .heart { color: var(--stop); border-color: var(--line); padding-top: 1px; }
 .fx-book { width: 56px; }

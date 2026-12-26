@@ -238,7 +238,7 @@
     for (let i = 0; i < show.length; i += n) rows.push(show.slice(i, i + n));
     put('b-saw', !mine.length ? empty(S('Everything you saw will line up on these shelves.', 'كل ما شاهدته سيصطف على هذه الرفوف.'), 'done', 'Add what I saw', 'أضف ما شاهدته')
       : !show.length ? empty(S('None here.', 'لا شيء هنا.'))
-      : rows.map(r => `<div class="rr-row">${r.map(b => `<button class="rr-book" data-act="look" data-id="${b.id}" aria-label="${esc(`${b.title}. ${status(b)}`)}">${Cover.html(b)}<span class="rr-marks">${b.score ? `<i>${b.score}</i>` : ''}${b.fav ? '<i class="need heart">♥</i>' : ''}</span></button>`).join('')}</div><div class="rr-names" aria-hidden="true">${r.map(b => `<span data-act="look" data-id="${b.id}" dir="auto">${esc(b.title)}</span>`).join('')}</div>`).join('') + (show.length < full.length ? more('sawall', full.length) : ''));
+      : rows.map(r => `<div class="rr-row">${r.map(b => `<button class="rr-book" data-act="look" data-id="${b.id}" aria-label="${esc(`${b.title}. ${status(b)}`)}">${Cover.html(b)}<span class="rr-marks">${b.score ? `<i>${b.score}</i>` : ''}${b.fav ? '<i class="need heart">♥</i>' : ''}</span></button>`).join('')}</div><div class="rr-names" aria-hidden="true">${r.map(b => `<span data-act="look" data-id="${b.id}"><b dir="auto">${esc(b.title)}</b>${inArabic(b) ? `<b lang="ar" dir="rtl">${esc(inArabic(b))}</b>` : ''}</span>`).join('')}</div>`).join('') + (show.length < full.length ? more('sawall', full.length) : ''));
   }
 
   // On hold and dropped: Book Shelf (realvjy). The picked one faces you, the rest show their spines.
@@ -797,11 +797,12 @@
   }
   // Arabic names written in js/myanime.js after they were added here: once, so a name changed by hand stays.
   async function named() {
-    if (localStorage.getItem('anime-named')) return;
-    const some = MY_ANIME.filter(inArabic).map(b => [own().find(x => Match.same(x, b)), b]).filter(([x, b]) => x && inArabic(x) !== inArabic(b));
+    const had = +localStorage.getItem('anime-named') || 0;
+    if (had >= 2) return;
+    const some = MY_ANIME.filter(b => inArabic(b) && (!had || b.status !== 'want')).map(b => [own().find(x => Match.same(x, b)), b]).filter(([x, b]) => x && inArabic(x) !== inArabic(b));
     await quiet(some.map(([x, b]) => [x.id, { alt: [...new Set([...b.alt.split(' | '), ...x.alt.split(' | ')])].filter(Boolean).join(' | ') }]));
     if (some.length) render();
-    localStorage.setItem('anime-named', 1);
+    localStorage.setItem('anime-named', 2);
   }
   window.App = { list: () => list, look, toast, status, film, genres, format, days, ymd, ACT, SORT: order };
   Store.onChange(load);
