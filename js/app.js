@@ -803,10 +803,15 @@
     if (some.length) render();
     localStorage.setItem('anime-named', 2);
   }
+  // English titles given in js/myanime.js after they were added here. A title changed by hand stays.
+  async function titled() {
+    const some = MY_ANIME.filter(b => b.was).map(b => [own().find(x => x.anilist === b.anilist && x.title === b.was)?.id, { title: b.title }]).filter(x => x[0]);
+    if (some.length) { await quiet(some); render(); }
+  }
   window.App = { list: () => list, look, toast, status, film, genres, format, days, ymd, ACT, SORT: order };
   Store.onChange(load);
   navigator.storage?.persist?.();
-  load().then(mine).then(lasts).then(named).then(() => list.length || localStorage.getItem('anime-samples') ? null : showSamples()).then(() => {
+  load().then(mine).then(lasts).then(named).then(titled).then(() => list.length || localStorage.getItem('anime-samples') ? null : showSamples()).then(() => {
     refresh();
     localise(list.map(b => b.id));
     const what = new URLSearchParams(location.search).get('do');
