@@ -81,7 +81,7 @@ html[dir=rtl] :is(.tk-in, .tk-stub) { direction: rtl; }
 /* ---------- Want to watch: tilted cards with a dotted edge ("Manga Reading List", Templates pro) ---------- */
 .want-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 40px; }
 .mc-grid { display: grid; gap: 34px 26px; grid-template-columns: repeat(auto-fill, minmax(min(208px, 44%), 1fr)); }
-.mc { --deg: .8deg; --paper-c: oklch(from var(--avg) .88 min(c, .045) h); --dot: oklch(from var(--avg) .74 min(c, .06) h); display: flex; flex-direction: column; gap: 7px; padding: 7px 7px 13px; border-radius: 9px; rotate: var(--deg);
+.mc { --deg: .8deg; --paper-c: oklch(from var(--avg) .29 min(c, .065) h); --dot: oklch(from var(--avg) .39 min(c, .07) h); color: #F4F2ED; display: flex; flex-direction: column; gap: 7px; padding: 7px 7px 13px; border-radius: 9px; rotate: var(--deg);
   background: radial-gradient(var(--dot) 1px, #0000 0) center / 7px 7px var(--paper-c); box-shadow: 1px 1px var(--paper), 5px 5px var(--dot); transition: rotate .15s ease-in-out, transform .15s ease-in-out, box-shadow .15s ease-in-out; }
 .mc:nth-child(2n) { --deg: -.8deg; }
 .mc:nth-child(3n) { --deg: .6deg; }
@@ -93,13 +93,22 @@ html[dir=rtl] :is(.tk-in, .tk-stub) { direction: rtl; }
 .mc-pic .cov { border-radius: 5px; }
 .mc h3 { margin: 5px 7px 0; font: 700 19px/1.25 var(--serif); overflow-wrap: anywhere; }
 .mc h3 .plain { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.mc :is(.prog-note, .lbl) { margin-inline: 7px; color: var(--soft-ink); }
+.mc :is(.prog-note, .lbl) { margin-inline: 7px; color: rgba(244,242,237,.78); }
 .mc .icos { margin: auto 5px 0; padding-top: 5px; gap: 5px; }
 .mc .ico { width: 34px; height: 34px; }
 .mc .ico::before { width: 17px; height: 17px; }
+.m-menu .mc .ico { background: rgba(244,242,237,.1); border-color: rgba(244,242,237,.3); color: #F4F2ED; box-shadow: none; }
+.m-menu .mc .ico:is(.solid, .i-starred, .soon, :hover) { background: #F4F2ED; border-color: #F4F2ED; color: #141414; }
+.m-menu .mc .ico.now { background: var(--stop); border-color: var(--stop); color: #fff; }
 @media (max-width: 560px) { .mc-grid { gap: 24px 16px; } .mc h3 { font-size: 16px; } .mc .prog-note { font-size: 11.500px; } .want-top { justify-content: center; } }
 
 /* ---------- What I saw, on hold ---------- */
+/* Each name under its cover, below the board. */
+.rr-row { margin-bottom: 0; }
+.rr-names { display: flex; justify-content: center; gap: calc(var(--size) * .17); padding: 11px calc(var(--size) * .14) 0; margin-bottom: 34px; }
+.rr-names span { flex: none; width: var(--size); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; text-align: center; font: 600 14.5px/1.3 var(--serif); cursor: pointer; }
+.rr-names span:hover { text-decoration: underline; text-underline-offset: .15em; }
+@media (max-width: 560px) { .rr-names { padding-top: 8px; margin-bottom: 24px; } .rr-names span { font-size: 12.5px; -webkit-line-clamp: 6; } }
 .rr-marks i { min-width: 24px; height: 24px; border-radius: 50%; font-size: 12px; }
 .rr-marks .heart { color: var(--stop); border-color: var(--line); padding-top: 1px; }
 .fx-book { width: 56px; }

@@ -138,7 +138,7 @@
   // ---------- Sections ----------
   const drawn = new Map();
   const put = (id, html) => { if (drawn.get(id) !== html) { drawn.set(id, html); $(id).innerHTML = html; } };
-  const newest = (a, b) => b.added - a.added, order = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+  const newest = (a, b) => a.last - b.last || b.added - a.added, order = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 
   // The shelf at the top: 3D Book Shelf (Sumit).
   const EXAMPLES = ['Sunrise|Cowboy Bebop', 'Studio Ghibli|Spirited Away', 'MADHOUSE|Monster', 'Gainax|Neon Genesis Evangelion', 'WIT STUDIO|Attack on Titan', 'BONES|Fullmetal Alchemist: Brotherhood', 'Studio Ghibli|Princess Mononoke', 'MADHOUSE|Death Note', 'CoMix Wave Films|Your Name', 'MADHOUSE|Frieren', 'Toei Animation|One Piece', 'Artland|Mushishi']
@@ -199,7 +199,7 @@
     const full = wanted().sort((a, b) => b.top - a.top || rank(a) - rank(b) || newest(a, b)), some = wantAll || full.length <= 30 ? full : full.slice(0, 24);
     put('b-want', !all.length ? empty(S('Anime you want to watch go here.', 'هنا ما تريد مشاهدته.'), 'want', 'Add something to watch', 'أضف ما تريد مشاهدته')
       : `<div class="want-top"><div class="chips" role="group" aria-label="${S('Show', 'اعرض')}">${tabs.map(([k, en, ar, n]) => chip('wanttab', k, en, ar, n, k === wantFilter)).join('')}</div>${full.length > 1 ? `<button class="btn solid" data-act="lucky">${glyph('dice')}<span>${L('Pick one for me', 'اختر لي')}</span></button>` : ''}</div>
-      <div class="mc-grid">${some.map(b => `<article class="mc" data-id="${b.id}" style="--avg:${b.tint || Cover.tint(b)}">
+      <div class="mc-grid">${some.map(b => `<article class="mc" data-id="${b.id}" style="--avg:${Cover.tint(b)}">
         <div class="mc-pic" data-act="look" data-id="${b.id}" aria-hidden="true">${Cover.html(b)}</div>
         <h3 dir="auto">${opener(b)}</h3><p class="prog-note" dir="auto">${metaLine(b)}</p>${b.airing === 'NOT_YET_RELEASED' ? `<p class="lbl">${L('Not out yet', 'لم يُعرض بعد')}</p>` : airs(b) ? `<p class="prog-note">${airs(b)}</p>` : ''}
         <div class="acts icos">${ico('start', b, 'Start watching', 'ابدأ المشاهدة', 'play', 'solid')}${ico('done', b, 'I already saw it', 'شاهدته من قبل', 'check')}${ico('top', b, ...(b.top ? ['Take off Up next', 'أزله من التالي', 'starred'] : ['Up next', 'التالي', 'star']))}
@@ -236,7 +236,7 @@
     for (let i = 0; i < show.length; i += n) rows.push(show.slice(i, i + n));
     put('b-saw', !mine.length ? empty(S('Everything you saw will line up on these shelves.', 'كل ما شاهدته سيصطف على هذه الرفوف.'), 'done', 'Add what I saw', 'أضف ما شاهدته')
       : !show.length ? empty(S('None here.', 'لا شيء هنا.'))
-      : rows.map(r => `<div class="rr-row">${r.map(b => `<button class="rr-book" data-act="look" data-id="${b.id}" aria-label="${esc(`${b.title}. ${status(b)}`)}">${Cover.html(b)}<span class="rr-marks">${b.score ? `<i>${b.score}</i>` : ''}${b.fav ? '<i class="need heart">♥</i>' : ''}</span></button>`).join('')}</div>`).join('') + (show.length < full.length ? more('sawall', full.length) : ''));
+      : rows.map(r => `<div class="rr-row">${r.map(b => `<button class="rr-book" data-act="look" data-id="${b.id}" aria-label="${esc(`${b.title}. ${status(b)}`)}">${Cover.html(b)}<span class="rr-marks">${b.score ? `<i>${b.score}</i>` : ''}${b.fav ? '<i class="need heart">♥</i>' : ''}</span></button>`).join('')}</div><div class="rr-names" aria-hidden="true">${r.map(b => `<span data-act="look" data-id="${b.id}" dir="auto">${esc(b.title)}</span>`).join('')}</div>`).join('') + (show.length < full.length ? more('sawall', full.length) : ''));
   }
 
   // On hold and dropped: Book Shelf (realvjy). The picked one faces you, the rest show their spines.
@@ -788,10 +788,15 @@
     render();
     localStorage.setItem('anime-mine', last);
   }
+  // Marked to stay last in js/myanime.js after they were added here.
+  async function lasts() {
+    const some = MY_ANIME.filter(b => b.last).map(b => own().find(x => !x.last && Match.same(x, b))).filter(Boolean);
+    if (some.length) { await quiet(some.map(b => [b.id, { last: true }])); render(); }
+  }
   window.App = { list: () => list, look, toast, status, film, genres, format, days, ymd, ACT, SORT: order };
   Store.onChange(load);
   navigator.storage?.persist?.();
-  load().then(mine).then(() => list.length || localStorage.getItem('anime-samples') ? null : showSamples()).then(() => {
+  load().then(mine).then(lasts).then(() => list.length || localStorage.getItem('anime-samples') ? null : showSamples()).then(() => {
     refresh();
     localise(list.map(b => b.id));
     const what = new URLSearchParams(location.search).get('do');

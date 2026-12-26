@@ -31,7 +31,7 @@
     for (const k of TEXT) b[k] = raw[k] == null ? '' : String(raw[k]).trim().slice(0, 5000);
     for (const k in PICK) b[k] = PICK[k].includes(raw[k]) ? raw[k] : '';
     for (const k in NUM) { const n = Math.round(+raw[k]); b[k] = n > 0 ? Math.min(NUM[k], n) : 0; }
-    for (const k of ['top', 'fav', 'sample', 'offlist']) b[k] = raw[k] === true;
+    for (const k of ['top', 'fav', 'sample', 'offlist', 'last']) b[k] = raw[k] === true;
     for (const k of ['started', 'finished']) b[k] = DAY.test(raw[k]) ? raw[k] : '';
     b.links = (Array.isArray(raw.links) ? raw.links : []).map(link).filter(Boolean).slice(0, 20);
     // The episode reached on each day, oldest first.
