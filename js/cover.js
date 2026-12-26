@@ -22,6 +22,8 @@
   const INK = { black: '#2b2823', blue: '#0d4596', green: '#0f5a42', red: '#8a2420', cream: '#d5c5a9' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const arabic = s => /\p{Script=Arabic}/u.test(s);
+  // The Arabic name, from the other names. Persian ones have letters Arabic doesn't.
+  const inArabic = b => arabic(b.title) ? '' : (b.alt || '').split('|').map(s => s.trim()).find(s => arabic(s) && !/[\u06a9\u06cc]/.test(s)) || '';
 
   function hash(s) {
     let h = 2166136261;
@@ -65,10 +67,10 @@
       `<b dir="auto"${arabic(b.title) ? ' class="ar"' : ''} style="inset:${t}% ${100 - r}% ${100 - e}% ${l}%;font-size:${fit(b.title, r - l, (e - t) / .7)}cqw"><span>${esc(b.title)}</span></b><i lang="ar"${stamp ? ` style="color:${stamp}"` : ''}>أنمي</i></span>`;
   }
   function spine(b) {
-    const k = b.cover ? (pale(b) ? 'cream' : ink(b)) : art(b), color = b.cover ? (k === 'cream' ? DARK : CREAM) : ART[k].spine, ar = arabic(b.title);
+    const k = b.cover ? (pale(b) ? 'cream' : ink(b)) : art(b), color = b.cover ? (k === 'cream' ? DARK : CREAM) : ART[k].spine, ar = arabic(b.title), too = inArabic(b);
     const last = b.studio.trim().replace(/^studio\s+/i, '').split(/\s+/)[0] || '';
-    return `<span class="spn" style="color:${color};--ink:${INK[ink(b)]};background-image:url(assets/print/s-${k}.webp);--fs:${(ar ? 136 : 98) / Math.max(1, b.title.length)}cqh">` +
-      `${b.cover ? `<span class="spn-pic">${img(b)}</span>` : ''}<b${ar ? ' class="ar"' : ''}><bdi>${esc(b.title)}</bdi></b><small dir="auto">${esc(last)}</small><i lang="ar">أنمي</i></span>`;
+    return `<span class="spn" style="color:${color};--ink:${INK[ink(b)]};background-image:url(assets/print/s-${k}.webp);--fs:${(ar ? 136 : 98) / Math.max(1, b.title.length)}cqh${too ? `;--fa:${(125 / too.length).toFixed(2)}cqh` : ''}">` +
+      `${b.cover ? `<span class="spn-pic">${img(b)}</span>` : ''}<b${ar ? ' class="ar"' : too ? ' class="two"' : ''}><bdi>${esc(b.title)}</bdi>${too ? `<bdi lang="ar">${esc(too)}</bdi>` : ''}</b><small dir="auto">${esc(last)}</small><i lang="ar">أنمي</i></span>`;
   }
 
   // Shrink any picture to a small WebP and note its average colour for the ink.
@@ -85,5 +87,5 @@
     const tint = '#' + sum.map(v => Math.round(v / 64).toString(16).padStart(2, '0')).join('');
     return { cover: c.toDataURL('image/webp', .8), tint };
   }
-  window.Cover = { html, spine, tint, esc, fromBlob };
+  window.Cover = { html, spine, inArabic, tint, esc, fromBlob };
 })();

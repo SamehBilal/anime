@@ -43,8 +43,7 @@
   const chip = (act, k, en, ar, n, yes) => `<button type="button" class="chip" data-act="${act}" data-k="${esc(k)}" aria-pressed="${yes}">${L(en, ar)} <i>${n}</i></button>`;
   const empty = (text, as, en, ar) => `<div class="empty"><p>${text}</p>${as ? `<button class="btn cobalt" data-act="quick" data-as="${as}">${L(en, ar)}</button>` : ''}</div>`;
   const more = (act, n) => `<div class="acts rr-more"><button class="btn cobalt" data-act="${act}">${L('Show all', 'اعرض الكل')} <span>(${n})</span></button></div>`;
-  // The Arabic name, from the other names. Persian ones have letters Arabic doesn't.
-  const inArabic = b => /\p{Script=Arabic}/u.test(b.title) ? '' : (b.alt || '').split('|').map(s => s.trim()).find(s => /\p{Script=Arabic}/u.test(s) && !/[\u06a9\u06cc]/.test(s)) || '';
+  const inArabic = Cover.inArabic;
   const opener = b => `<button class="plain" data-act="look" data-id="${b.id}">${esc(b.title)}</button>`;
   const site = u => new URL(u).hostname.replace(/^www\./, '');
   const watchOn = b => b.links.map(l => `<a class="ico i-screen" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" data-tip="${esc(l.name || site(l.url))} ↗" aria-label="${esc(`${l.name || site(l.url)}: ${b.title}`)}"></a>`).join('');

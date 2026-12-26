@@ -170,7 +170,11 @@ html[dir=rtl] .look.tall .look-top .box { right: 16px; }
 @media (max-width: 767px) { .with-cover { grid-template-columns: 1fr; } #pic { width: 90px; height: 126px; } .pic { grid-template-columns: 90px auto; } }
 #e-next { max-width: none; }
 .spn > b { text-orientation: sideways; }
+/* Both names on a spine, side by side. */
+.spn > b.two { flex-direction: column; gap: 5cqw; font-size: clamp(8px, var(--fs), 36cqw); }
+.spn > b.two [lang=ar] { font-size: clamp(8px, var(--fa), 36cqw); font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.15; padding-block: .28em; margin-block: -.28em; }
 :is(.fx-spine, .foot-books) .spn > small { display: none; }
+.foot-books .spn > i { display: none; }
 
 /* Phones: the total stays beside the episode, and the scores take two short rows */
 .tk-ep i { white-space: nowrap; }
