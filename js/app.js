@@ -564,7 +564,7 @@
   };
 
   // ---------- Details and covers in the background ----------
-  const bare = b => !b.anilist || !b.cover;
+  const bare = b => !b.offlist && (!b.anilist || !b.cover);
   const facts = ({ status, at, score, notes, times, started, finished, ...m }) => m;
   let busy = Promise.resolve();
   const wait = ms => new Promise(r => setTimeout(r, ms));

@@ -5,7 +5,9 @@ A personal anime library: what I saw, what I'm watching, and what I want to watc
 
 Open `index.html` in a browser. There is nothing to install or build.
 
-An empty library shows sample anime once (`js/samples.js`: real titles, invented scores and dates), so every section can be seen.
+`js/myanime.js` holds 294 anime read from the owner's video folders (78 seen, 214 to watch, 2 on hold). They go into every browser once.
+
+An empty library can show sample anime (`js/samples.js`: real titles, invented scores and dates), so every section can be seen.
 **More > Remove the sample anime** clears them. Importing, pasting or restoring your own list replaces them, and they are left out of backups.
 
 ## Sections
