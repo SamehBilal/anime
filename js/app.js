@@ -146,7 +146,7 @@
   const EXAMPLES = ['Sunrise|Cowboy Bebop', 'Studio Ghibli|Spirited Away', 'MADHOUSE|Monster', 'Gainax|Neon Genesis Evangelion', 'WIT STUDIO|Attack on Titan', 'BONES|Fullmetal Alchemist: Brotherhood', 'Studio Ghibli|Princess Mononoke', 'MADHOUSE|Death Note', 'CoMix Wave Films|Your Name', 'MADHOUSE|Frieren', 'Toei Animation|One Piece', 'Artland|Mushishi']
     .map((s, i) => { const [studio, title] = s.split('|'); return { id: 'example-' + i, title, studio, example: true }; });
   const why = b => b.example ? S('An example. Your anime will stand here', 'مثال. أنمياتك ستقف هنا') : b.status === 'watching' && waiting(b) && !film(b) ? S(`Episode ${b.at + 1} is next`, `الحلقة ${b.at + 1} هي التالية`) : airs(b) || status(b);
-  const shelf = Shelf3D($('next'), { onOpen: (id, rect) => byId(id) ? look(id, rect) : openQuick(), caption: b => [b.title, b.example ? b.studio : meta(b).join(' · '), why(b)] });
+  const shelf = Shelf3D($('next'), { onOpen: (id, rect) => byId(id) ? look(id, rect) : openQuick(), caption: b => [b.title, inArabic(b), b.example ? b.studio : meta(b).join(' · '), why(b)] });
   let shelfKey = '';
   function drawNext() {
     // Nothing chosen yet: what is being watched, then what is wanted, then everything, then examples.
@@ -156,7 +156,7 @@
     $('openText').innerHTML = list.length ? L('Open', 'افتح') : L('Add your first anime', 'أضف أول أنمي');
     $('endCount').textContent = list.length ? S(`${N(list.filter(on('done')).length, 'anime')} seen`, `شاهدت ${N(list.filter(on('done')).length, 'anime')}`) : '';
     put('e-next', list.length ? '' : `<div class="acts"><button class="btn" data-act="import">${L('Import my list', 'استورد قائمتي')}</button><button class="btn" data-act="bulk">${L('Paste a list', 'الصق قائمة')}</button><button class="btn" data-act="samples">${L('Try it with sample anime', 'جرّبه بأمثلة')}</button></div>`);
-    const key = JSON.stringify(all.map(b => [b.id, b.updated, b.cover.length, b.title]));
+    const key = JSON.stringify(all.map(b => [b.id, b.updated, b.cover.length, b.title, b.alt]));
     if (key !== shelfKey) { shelfKey = key; shelf.set(all); }
   }
   EXAMPLES.forEach(b => { b.cover = ''; });
@@ -184,7 +184,7 @@
     const n = b.at + 1, ready = waiting(b), last = b.episodes && n >= b.episodes, blocked = !ready && b.nextAt * 1000 > Date.now();
     return `<article class="tk" data-id="${b.id}"><div class="tk-main">
         <div class="tk-pic" data-act="look" data-id="${b.id}" aria-hidden="true">${Cover.html(b)}</div>
-        <div class="tk-in"><p class="lbl tk-by" dir="auto">${esc(b.studio)}</p><h3 dir="auto">${opener(b)}</h3>
+        <div class="tk-in"><p class="lbl tk-by" dir="auto">${esc(b.studio)}</p><h3 dir="auto">${opener(b)}</h3>${inArabic(b) ? `<p class="tk-ar" lang="ar" dir="rtl">${esc(inArabic(b))}</p>` : ''}
           ${film(b) ? `<p class="prog-note">${esc(meta(b).slice(1).join(' · '))}</p>` : `${epBox(b)}${bar(b)}`}
           <p class="prog-note">${airs(b) || (ready && !film(b) ? S(`${N(ready, 'ep')} left`, `باقي ${N(ready, 'ep')}`) : '')}</p>
           <div class="acts icos">${ico('done', b, 'Finished it', 'أنهيته', 'check')}${ico('pause', b, 'Put on hold', 'أوقفه مؤقتًا', 'pause')}${ico('drop', b, 'Drop it', 'اتركه', 'cross')}${watchOn(b)}${mover(b)}</div></div></div>
