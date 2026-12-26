@@ -36,7 +36,7 @@
     function swap(box, text, dir) {
       const old = [...box.children].filter(e => !e.dataset.leaving);
       const span = document.createElement('span');
-      span.dir = 'auto'; span.textContent = text || ' ';
+      span.dir = 'auto'; span.textContent = (text?.text ?? text) || ' '; if (text?.lang) span.lang = text.lang;
       box.append(span);
       if (still.matches || active === -1 || !root.isConnected) { old.forEach(e => e.remove()); return; }
       const opt = { duration: 650, easing: ease, fill: 'both' };

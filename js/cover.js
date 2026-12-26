@@ -25,6 +25,26 @@
   // The Arabic name, from the other names. Persian ones have letters Arabic doesn't.
   const inArabic = b => arabic(b.title) ? '' : (b.alt || '').split('|').map(s => s.trim()).find(s => arabic(s) && !/[\u06a9\u06cc]/.test(s)) || '';
 
+  // The second name, shown with the title: Arabic for the old cartoons dubbed into Arabic (by AniList number),
+  // Japanese for every other anime, and none for western cartoons.
+  const DUBBED = new Set([2415, 1485, 288, 1669, 3438, 2116, 2117, 1674, 1614, 1985, 2569, 527, 2705, 2553, 302, 4514, 1469, 13201, 2703, 550, 481, 482, 235, 2559, 170]);
+  const CHINESE = /[诡时变]|仙王的/, japanese = s => /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(s);
+  // Titles written in Latin letters in Japan too, as they are read there.
+  const READ = [[/^BLEACH MEMORIES OF NOBODY/i, 'ブリーチ メモリーズ・オブ・ノーバディ'], [/^BLEACH/i, 'ブリーチ'], [/^HUNTER\s*[×x]\s*HUNTER/i, 'ハンター×ハンター'], [/^DEATH NOTE/i, 'デスノート'], [/^BEASTARS/i, 'ビースターズ'],
+    [/^MONSTER$/i, 'モンスター'], [/^BORUTO.*MOVIE-?$/i, 'ボルト ナルト・ザ・ムービー'], [/^ONE PIECE/i, 'ワンピース'], [/^SPY\s*[×x]\s*FAMILY/i, 'スパイファミリー'], [/^Vivy.*/i, 'ヴィヴィ フローライトアイズソング'],
+    [/^Dr\.\s*STONE STONE WARS/i, 'ドクターストーン ストーンウォーズ'], [/^Dr\.\s*STONE NEW WORLD/i, 'ドクターストーン ニューワールド'], [/^Dr\.\s*STONE/i, 'ドクターストーン'], [/^PLUTO$/i, 'プルートウ'], [/^SAKAMOTO DAYS/i, 'サカモトデイズ'],
+    [/^BLACK TORCH/i, 'ブラックトーチ'], [/^91\s*Days/i, 'ナインティワンデイズ'], [/^DIGIMON BEATBREAK/i, 'デジモンビートブレイク'], [/^Fate\/strange Fake/i, 'フェイト/ストレンジ フェイク'], [/^Fate\/Zero/i, 'フェイト/ゼロ'],
+    [/^SANDA$/i, 'サンダ'], [/^TRIGUN STARGAZE/i, 'トライガン・スターゲイズ'], [/^TRIGUN$/i, 'トライガン'], [/^SLAM DUNK/i, 'スラムダンク'], [/^VINLAND SAGA/i, 'ヴィンランド・サガ'], [/^NARUTO$/i, 'ナルト'], [/^AKIRA$/i, 'アキラ']];
+  function second(b) {
+    if (arabic(b.title)) return null;
+    if (DUBBED.has(b.anilist) && inArabic(b)) return { text: inArabic(b), lang: 'ar' };
+    let text = b.native || '';
+    if (/\p{Script=Hangul}/u.test(text)) return { text, lang: 'ko' };
+    if (!japanese(text)) { const by = READ.find(([from]) => from.test(text)); text = by ? text.replace(by[0], by[1]) : ''; }
+    return text && text !== b.title ? { text, lang: CHINESE.test(text) ? 'zh' : 'ja' } : null;
+  }
+  const also = (b, tag, cls) => { const n = second(b); return n ? `<${tag} class="${cls}" lang="${n.lang}" dir="${n.lang === 'ar' ? 'rtl' : 'ltr'}">${esc(n.text)}</${tag}>` : ''; };
+
   function hash(s) {
     let h = 2166136261;
     for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619);
@@ -67,10 +87,12 @@
       `<b dir="auto"${arabic(b.title) ? ' class="ar"' : ''} style="inset:${t}% ${100 - r}% ${100 - e}% ${l}%;font-size:${fit(b.title, r - l, (e - t) / .7)}cqw"><span>${esc(b.title)}</span></b><i lang="ar"${stamp ? ` style="color:${stamp}"` : ''}>أنمي</i></span>`;
   }
   function spine(b) {
-    const k = b.cover ? (pale(b) ? 'cream' : ink(b)) : art(b), color = b.cover ? (k === 'cream' ? DARK : CREAM) : ART[k].spine, ar = arabic(b.title), too = inArabic(b);
+    const k = b.cover ? (pale(b) ? 'cream' : ink(b)) : art(b), color = b.cover ? (k === 'cream' ? DARK : CREAM) : ART[k].spine, ar = arabic(b.title), too = second(b);
+    // Japanese letters stand upright, each as tall as it is wide.
+    const tall = too && (too.lang === 'ar' ? 125 / too.text.length : 53 / [...too.text].reduce((n, c) => n + (c < '\u2000' ? .55 : 1), 0));
     const last = b.studio.trim().replace(/^studio\s+/i, '').split(/\s+/)[0] || '';
-    return `<span class="spn" style="color:${color};--ink:${INK[ink(b)]};background-image:url(assets/print/s-${k}.webp);--fs:${(ar ? 136 : 98) / Math.max(1, b.title.length)}cqh${too ? `;--fa:${(125 / too.length).toFixed(2)}cqh` : ''}">` +
-      `${b.cover ? `<span class="spn-pic">${img(b)}</span>` : ''}<b${ar ? ' class="ar"' : too ? ' class="two"' : ''}><bdi>${esc(b.title)}</bdi>${too ? `<bdi lang="ar">${esc(too)}</bdi>` : ''}</b><small dir="auto">${esc(last)}</small><i lang="ar">أنمي</i></span>`;
+    return `<span class="spn" style="color:${color};--ink:${INK[ink(b)]};background-image:url(assets/print/s-${k}.webp);--fs:${(ar ? 136 : 98) / Math.max(1, b.title.length)}cqh${too ? `;--fa:${tall.toFixed(2)}cqh` : ''}">` +
+      `${b.cover ? `<span class="spn-pic">${img(b)}</span>` : ''}<b${ar ? ' class="ar"' : too ? ' class="two"' : ''}><bdi>${esc(b.title)}</bdi>${too ? `<bdi lang="${too.lang}">${esc(too.text)}</bdi>` : ''}</b><small dir="auto">${esc(last)}</small><i lang="ar">أنمي</i></span>`;
   }
 
   // Shrink any picture to a small WebP and note its average colour for the ink.
@@ -87,5 +109,5 @@
     const tint = '#' + sum.map(v => Math.round(v / 64).toString(16).padStart(2, '0')).join('');
     return { cover: c.toDataURL('image/webp', .8), tint };
   }
-  window.Cover = { html, spine, inArabic, tint, esc, fromBlob };
+  window.Cover = { html, spine, inArabic, second, also, tint, esc, fromBlob };
 })();

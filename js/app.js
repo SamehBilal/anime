@@ -145,7 +145,7 @@
   const EXAMPLES = ['Sunrise|Cowboy Bebop', 'Studio Ghibli|Spirited Away', 'MADHOUSE|Monster', 'Gainax|Neon Genesis Evangelion', 'WIT STUDIO|Attack on Titan', 'BONES|Fullmetal Alchemist: Brotherhood', 'Studio Ghibli|Princess Mononoke', 'MADHOUSE|Death Note', 'CoMix Wave Films|Your Name', 'MADHOUSE|Frieren', 'Toei Animation|One Piece', 'Artland|Mushishi']
     .map((s, i) => { const [studio, title] = s.split('|'); return { id: 'example-' + i, title, studio, example: true }; });
   const why = b => b.example ? S('An example. Your anime will stand here', 'مثال. أنمياتك ستقف هنا') : b.status === 'watching' && waiting(b) && !film(b) ? S(`Episode ${b.at + 1} is next`, `الحلقة ${b.at + 1} هي التالية`) : airs(b) || status(b);
-  const shelf = Shelf3D($('next'), { onOpen: (id, rect) => byId(id) ? look(id, rect) : openQuick(), caption: b => [b.title, inArabic(b), b.example ? b.studio : meta(b).join(' · '), why(b)] });
+  const shelf = Shelf3D($('next'), { onOpen: (id, rect) => byId(id) ? look(id, rect) : openQuick(), caption: b => [b.title, Cover.second(b), b.example ? b.studio : meta(b).join(' · '), why(b)] });
   let shelfKey = '';
   function drawNext() {
     // Nothing chosen yet: what is being watched, then what is wanted, then everything, then examples.
@@ -155,7 +155,7 @@
     $('openText').innerHTML = list.length ? L('Open', 'افتح') : L('Add your first anime', 'أضف أول أنمي');
     $('endCount').textContent = list.length ? S(`${N(list.filter(on('done')).length, 'anime')} seen`, `شاهدت ${N(list.filter(on('done')).length, 'anime')}`) : '';
     put('e-next', list.length ? '' : `<div class="acts"><button class="btn" data-act="import">${L('Import my list', 'استورد قائمتي')}</button><button class="btn" data-act="bulk">${L('Paste a list', 'الصق قائمة')}</button><button class="btn" data-act="samples">${L('Try it with sample anime', 'جرّبه بأمثلة')}</button></div>`);
-    const key = JSON.stringify(all.map(b => [b.id, b.updated, b.cover.length, b.title, b.alt]));
+    const key = JSON.stringify(all.map(b => [b.id, b.updated, b.cover.length, b.title, b.alt, b.native, b.anilist]));
     if (key !== shelfKey) { shelfKey = key; shelf.set(all); }
   }
   EXAMPLES.forEach(b => { b.cover = ''; });
@@ -183,7 +183,7 @@
     const n = b.at + 1, ready = waiting(b), last = b.episodes && n >= b.episodes, blocked = !ready && b.nextAt * 1000 > Date.now();
     return `<article class="tk" data-id="${b.id}"><div class="tk-main">
         <div class="tk-pic" data-act="look" data-id="${b.id}" aria-hidden="true">${Cover.html(b)}</div>
-        <div class="tk-in"><p class="lbl tk-by" dir="auto">${esc(b.studio)}</p><h3 dir="auto">${opener(b)}</h3>${inArabic(b) ? `<p class="tk-ar" lang="ar" dir="rtl">${esc(inArabic(b))}</p>` : ''}
+        <div class="tk-in"><p class="lbl tk-by" dir="auto">${esc(b.studio)}</p><h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'tk-ar')}
           ${film(b) ? `<p class="prog-note">${esc(meta(b).slice(1).join(' · '))}</p>` : `${epBox(b)}${bar(b)}`}
           <p class="prog-note">${airs(b) || (ready && !film(b) ? S(`${N(ready, 'ep')} left`, `باقي ${N(ready, 'ep')}`) : '')}</p>
           <div class="acts icos">${ico('done', b, 'Finished it', 'أنهيته', 'check')}${ico('pause', b, 'Put on hold', 'أوقفه مؤقتًا', 'pause')}${ico('drop', b, 'Drop it', 'اتركه', 'cross')}${watchOn(b)}${mover(b)}</div></div></div>
@@ -202,7 +202,7 @@
       : `<div class="want-top"><div class="chips" role="group" aria-label="${S('Show', 'اعرض')}">${tabs.map(([k, en, ar, n]) => chip('wanttab', k, en, ar, n, k === wantFilter)).join('')}</div>${full.length > 1 ? `<button class="btn solid" data-act="lucky">${glyph('dice')}<span>${L('Pick one for me', 'اختر لي')}</span></button>` : ''}</div>
       <div class="mc-grid">${some.map(b => `<article class="mc" data-id="${b.id}" style="--avg:${Cover.tint(b)}">
         <div class="mc-pic" data-act="look" data-id="${b.id}" aria-hidden="true">${Cover.html(b)}</div>
-        <h3 dir="auto">${opener(b)}</h3>${inArabic(b) ? `<p class="mc-ar" lang="ar" dir="rtl">${esc(inArabic(b))}</p>` : ''}<p class="prog-note" dir="auto">${metaLine(b)}</p>${b.airing === 'NOT_YET_RELEASED' ? `<p class="lbl">${L('Not out yet', 'لم يُعرض بعد')}</p>` : airs(b) ? `<p class="prog-note">${airs(b)}</p>` : ''}
+        <h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'mc-ar')}<p class="prog-note" dir="auto">${metaLine(b)}</p>${b.airing === 'NOT_YET_RELEASED' ? `<p class="lbl">${L('Not out yet', 'لم يُعرض بعد')}</p>` : airs(b) ? `<p class="prog-note">${airs(b)}</p>` : ''}
         <div class="acts icos">${ico('start', b, 'Start watching', 'ابدأ المشاهدة', 'play', 'solid')}${ico('done', b, 'I already saw it', 'شاهدته من قبل', 'check')}${ico('top', b, ...(b.top ? ['Take off Up next', 'أزله من التالي', 'starred'] : ['Up next', 'التالي', 'star']))}
           <span class="ico i-flag ${b.level}" data-tip="${esc(b.level ? tip(...LEVELS[rank(b)].slice(1)) : tip('How soon', 'متى'))}"><select data-level data-id="${b.id}" aria-label="${esc(S(`How soon you want to watch ${b.title}`, `متى تريد مشاهدة ${b.title}`))}">${LEVELS.map(([k, en, ar]) => `<option value="${k}"${k === b.level ? ' selected' : ''}>${esc(tip(en, ar))}</option>`).join('')}</select></span>${watchOn(b)}${mover(b)}</div></article>`).join('')}</div>${some.length < full.length ? more('wantall', full.length) : ''}`);
   }
@@ -237,7 +237,7 @@
     for (let i = 0; i < show.length; i += n) rows.push(show.slice(i, i + n));
     put('b-saw', !mine.length ? empty(S('Everything you saw will line up on these shelves.', 'كل ما شاهدته سيصطف على هذه الرفوف.'), 'done', 'Add what I saw', 'أضف ما شاهدته')
       : !show.length ? empty(S('None here.', 'لا شيء هنا.'))
-      : rows.map(r => `<div class="rr-row">${r.map(b => `<button class="rr-book" data-act="look" data-id="${b.id}" aria-label="${esc(`${b.title}. ${status(b)}`)}">${Cover.html(b)}<span class="rr-marks">${b.score ? `<i>${b.score}</i>` : ''}${b.fav ? '<i class="need heart">♥</i>' : ''}</span></button>`).join('')}</div><div class="rr-names" aria-hidden="true">${r.map(b => `<span data-act="look" data-id="${b.id}"><b dir="auto">${esc(b.title)}</b>${inArabic(b) ? `<b lang="ar" dir="rtl">${esc(inArabic(b))}</b>` : ''}</span>`).join('')}</div>`).join('') + (show.length < full.length ? more('sawall', full.length) : ''));
+      : rows.map(r => `<div class="rr-row">${r.map(b => `<button class="rr-book" data-act="look" data-id="${b.id}" aria-label="${esc(`${b.title}. ${status(b)}`)}">${Cover.html(b)}<span class="rr-marks">${b.score ? `<i>${b.score}</i>` : ''}${b.fav ? '<i class="need heart">♥</i>' : ''}</span></button>`).join('')}</div><div class="rr-names" aria-hidden="true">${r.map(b => `<span data-act="look" data-id="${b.id}"><b dir="auto">${esc(b.title)}</b>${Cover.also(b, 'b', 'rr-too')}</span>`).join('')}</div>`).join('') + (show.length < full.length ? more('sawall', full.length) : ''));
   }
 
   // On hold and dropped: Book Shelf (realvjy). The picked one faces you, the rest show their spines.
@@ -258,7 +258,7 @@
   function pick(b) {
     holdPick = b.id;
     document.querySelectorAll('.fx-book').forEach(el => { const yes = el.dataset.id === b.id; el.classList.toggle('on', yes); el.setAttribute('aria-pressed', yes); });
-    $('fxInfo').innerHTML = `<h3 dir="auto">${esc(b.title)}</h3>${inArabic(b) ? `<p class="fx-ar" lang="ar" dir="rtl">${esc(inArabic(b))}</p>` : ''}<p class="lbl cob" dir="auto">${metaLine(b)}</p><p>${esc(status(b))}</p>${b.notes ? `<p dir="auto">${esc(b.notes)}</p>` : ''}
+    $('fxInfo').innerHTML = `<h3 dir="auto">${esc(b.title)}</h3>${Cover.also(b, 'p', 'fx-ar')}<p class="lbl cob" dir="auto">${metaLine(b)}</p><p>${esc(status(b))}</p>${b.notes ? `<p dir="auto">${esc(b.notes)}</p>` : ''}
       <div class="acts">${ibtn('start', b, 'Pick it up again', 'أكمل المشاهدة', 'play', 'solid')}${b.status === 'paused' ? ibtn('drop', b, 'Drop it', 'اتركه', 'cross') : ibtn('want', b, 'Give it another chance', 'فرصة أخرى', 'keep')}${ibtn('look', b, 'Open', 'افتح', 'screen')}</div>`;
   }
 
@@ -314,9 +314,9 @@
   const HOW = { PREQUEL: ['Before it', 'قبله'], SEQUEL: ['After it', 'بعده'], PARENT: ['Main story', 'القصة الأصلية'], SIDE_STORY: ['Side story', 'قصة جانبية'], SPIN_OFF: ['Spin-off', 'قصة فرعية'], ALTERNATIVE: ['Another version', 'نسخة أخرى'], SUMMARY: ['Recap', 'ملخص'], COMPILATION: ['Recap', 'ملخص'] };
   function page(b) {
     const x = extras.get(b.anilist), links = [...b.links, ...(x?.streams || []).map(Store.link).filter(l => l && !b.links.some(m => site(m.url) === site(l.url)))];
-    const other = [b.title !== b.romaji && b.romaji, b.native, b.alt.split(' | ')[0]].filter(Boolean);
+    const other = Cover.also(b, 'bdi', '');
     const main = b.status === 'watching' && !film(b) ? ibtn('plus', b, `Watched episode ${b.at + 1}`, `شاهدت الحلقة ${b.at + 1}`, 'plus', 'cobalt') : b.status === 'done' ? ibtn('start', b, 'Watch it again', 'شاهده من جديد', 'renew') : b.status === 'watching' ? ibtn('done', b, 'Finished it', 'أنهيته', 'check', 'cobalt') : ibtn('start', b, ...(held(b) ? ['Pick it up again', 'أكمل المشاهدة'] : ['Start watching', 'ابدأ المشاهدة']), 'play', 'cobalt');
-    const info = `<div class="pg-info">${rise(b.studio && `<p class="pg-by lbl" dir="auto">${esc(b.studio)}</p>`)}${rise(`<h2 dir="auto">${esc(b.title)}</h2>`)}${rise(other.length ? `<p class="pg-other">${other.map(n => `<bdi>${esc(n)}</bdi>`).join(' · ')}</p>` : '')}
+    const info = `<div class="pg-info">${rise(b.studio && `<p class="pg-by lbl" dir="auto">${esc(b.studio)}</p>`)}${rise(`<h2 dir="auto">${esc(b.title)}</h2>`)}${rise(other && `<p class="pg-other">${other}</p>`)}
       ${rise(`<p class="pg-meta lbl">${[format(b), b.year, !film(b) && b.episodes && N(b.episodes, 'ep'), b.duration && N(b.duration, 'minute')].filter(Boolean).join(' / ')}</p>`)}${rise(`<p class="pg-status">${esc(status(b))}.${airs(b) ? ' ' + airs(b) + '.' : ''}</p>`)}
       ${rise(`<dl>${fact(S('Genres', 'الأنواع'), b.genres)}${fact(S('Series', 'السلسلة'), b.series)}${fact(S('Started', 'بدأته'), b.started)}${fact(S('Finished', 'أنهيته'), b.finished)}${b.started && b.finished >= b.started ? fact(S('Took', 'أخذ'), N(days(b.started, b.finished), 'day')) : ''}${fact(S('Seen', 'شاهدته'), b.times > 1 && N(b.times, 'time'))}${fact('AniList', b.community && `${b.community}%`)}${fact(S('I watch on', 'أشاهده على'), b.where)}</dl>`)}
       ${rise(`<div class="acts">${main}${ibtn('edit', b, 'Edit', 'تعديل', 'pen')}</div>`)}

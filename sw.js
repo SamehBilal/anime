@@ -1,7 +1,7 @@
 // The page works offline. Its own files come from the network when there is one, so an update shows at once, and from the
 // copy kept here when there isn't. Fonts and pictures never change under one name, so the kept copy comes first.
 // The books site is on the same address: only caches named "my-anime-" are this site's.
-const CACHE = 'my-anime-12';
+const CACHE = 'my-anime-13';
 const FILES = ['./', 'manifest.webmanifest', 'css/app.css', 'css/templates.css', 'css/midad.css', 'css/capsule.css', 'css/reports.css', 'css/anime.css',
   ...['i18n', 'match', 'store', 'cover', 'shelf3d', 'anilist', 'import', 'myanime', 'samples', 'fx', 'app', 'reports', 'pwa'].map(f => `js/${f}.js`),
   'assets/icons/icon.svg', 'assets/print/worn.webp',
