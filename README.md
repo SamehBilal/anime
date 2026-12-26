@@ -5,7 +5,7 @@ A personal anime library: what I saw, what I'm watching, and what I want to watc
 
 Open `index.html` in a browser. There is nothing to install or build.
 
-`js/myanime.js` holds 294 anime read from the owner's video folders (78 seen, 214 to watch, 2 on hold). They go into every browser once.
+`js/myanime.js` holds 324 titles read from the owner's video folders (107 seen, 215 to watch, 2 on hold), Western cartoons included. They go into every browser once.
 
 An empty library can show sample anime (`js/samples.js`: real titles, invented scores and dates), so every section can be seen.
 **More > Remove the sample anime** clears them. Importing, pasting or restoring your own list replaces them, and they are left out of backups.
@@ -35,6 +35,7 @@ Use **More** to save a backup file and to restore it elsewhere. Restoring remove
 
 The page talks only to [AniList](https://anilist.co): it sends the titles you search or add, their AniList numbers, and the user name
 you type when importing. Your scores, notes and progress are not sent. Covers are shrunk and kept in the browser, so the library opens offline.
+The covers of the Western cartoons in `js/myanime.js` come from [TVmaze](https://www.tvmaze.com) (CC BY-SA).
 
 `js/myanime.js` holds lists that go into every browser that opens the page, once per batch. Anything put there is public if the repo is.
 

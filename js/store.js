@@ -11,7 +11,7 @@
   // Whole numbers and their largest value. 0 = not known.
   const NUM = { at: 9999, episodes: 9999, duration: 999, score: 10, year: 2200, anilist: 1e9, mal: 1e9, times: 99, nextEp: 9999, nextAt: 1e11, community: 100 };
   const DAY = /^\d{4}-\d\d-\d\d$/;
-  const COVER = /^(data:image\/(webp|jpeg|png);base64,[\w+/=]+|https:\/\/s4\.anilist\.co\/[\w./-]+)$/;
+  const COVER = /^(data:image\/(webp|jpeg|png);base64,[\w+/=]+|https:\/\/(s4\.anilist\.co|static\.tvmaze\.com)\/[\w./-]+)$/;
 
   // A link to watch on: web addresses only, so a backup file can't slip in anything that runs.
   function link(raw) {

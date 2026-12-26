@@ -783,6 +783,9 @@
     if (had >= last) return;
     const add = MY_ANIME.filter(b => (b.batch || 1) > had && !own().some(x => Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
     if (add.length) { const old = samples().map(b => b.id); await Store.put(add); await Store.remove(old); list = own().concat(add); render(); enrich(add.map(b => b.id)); }
+    // A cover found later for one that was added without any.
+    await quiet(MY_ANIME.filter(b => b.offlist && b.cover).map(b => [own().find(x => x.offlist && !x.cover && Match.same(x, b))?.id, { cover: b.cover }]).filter(x => x[0]));
+    render();
     localStorage.setItem('anime-mine', last);
   }
   window.App = { list: () => list, look, toast, status, film, genres, format, days, ymd, ACT, SORT: order };
