@@ -155,7 +155,7 @@
     $('openText').innerHTML = list.length ? L('Open', 'افتح') : L('Add your first anime', 'أضف أول أنمي');
     $('endCount').textContent = list.length ? S(`${N(list.filter(on('done')).length, 'anime')} seen`, `شاهدت ${N(list.filter(on('done')).length, 'anime')}`) : '';
     put('e-next', list.length ? '' : `<div class="acts"><button class="btn" data-act="import">${L('Import my list', 'استورد قائمتي')}</button><button class="btn" data-act="bulk">${L('Paste a list', 'الصق قائمة')}</button><button class="btn" data-act="samples">${L('Try it with sample anime', 'جرّبه بأمثلة')}</button></div>`);
-    const key = JSON.stringify(all.map(b => [b.id, b.updated, b.cover.length, b.title, b.alt, b.native, b.anilist]));
+    const key = JSON.stringify(all.map(b => [b.id, b.updated, b.cover.length, b.title, b.alt, b.romaji, b.anilist]));
     if (key !== shelfKey) { shelfKey = key; shelf.set(all); }
   }
   EXAMPLES.forEach(b => { b.cover = ''; });

@@ -184,13 +184,12 @@ html[dir=rtl] .look.tall .look-top .box { right: 16px; }
   .look .rate .tog.lbl { grid-column: 1 / -1; }
 }
 
-/* ---------- The Japanese name ---------- */
-/* Its letters look larger and heavier than Arabic ones, so they are set a little smaller. */
-:is(.tk-ar, .mc-ar, .rr-too, .fx-ar, .s3-ar > span, .pg-other bdi, .spn bdi):is(:lang(ja), :lang(zh), :lang(ko)) { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", "MS PMincho", serif; letter-spacing: 0; }
-.tk-ar:not(:lang(ar)) { margin-top: -3px; font-size: 15px; line-height: 1.4; }
-.mc-ar:not(:lang(ar)) { font-size: 14px; line-height: 1.4; }
-.rr-names .rr-too:not(:lang(ar)) { font-size: 12.5px; line-height: 1.4; }
-.fx-info p.fx-ar:not(:lang(ar)) { font-size: 18px; line-height: 1.4; }
-.s3-ar > span:not(:lang(ar)) { font-size: 18px; line-height: 31px; }
-.spn > b.two [lang]:not(:lang(ar)) { font-size: clamp(7px, var(--fa), 28cqw); text-orientation: mixed; }
-@media (max-width: 767px) { .tk-ar:not(:lang(ar)), .s3-ar > span:not(:lang(ar)) { font-size: 14px; } .s3-ar > span:not(:lang(ar)) { line-height: 26px; } .mc-ar:not(:lang(ar)) { font-size: 13px; } .rr-names .rr-too:not(:lang(ar)) { font-size: 11.5px; } }
+/* ---------- The Japanese name, in Latin letters ---------- */
+/* Lighter and smaller than the title, so the two don't read as one. */
+.tk-ar:not(:lang(ar)) { margin-top: -4px; font-weight: 400; font-size: 17px; }
+.mc-ar:not(:lang(ar)) { font-weight: 400; font-size: 16px; }
+.rr-names .rr-too:not(:lang(ar)) { font-weight: 400; font-size: 14px; line-height: 1.3; }
+.fx-info p.fx-ar:not(:lang(ar)) { font-weight: 400; font-size: 20px; }
+.s3-ar > span:not(:lang(ar)) { font-weight: 400; font-size: 21px; line-height: 31px; }
+.spn > b.two [lang]:not(:lang(ar)) { font-weight: 400; font-size: clamp(8px, var(--fa), 30cqw); opacity: .85; }
+@media (max-width: 767px) { .tk-ar:not(:lang(ar)) { font-size: 15px; } .s3-ar > span:not(:lang(ar)) { font-size: 17px; line-height: 26px; } .mc-ar:not(:lang(ar)) { font-size: 14.5px; } .rr-names .rr-too:not(:lang(ar)) { font-size: 12px; } }
