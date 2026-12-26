@@ -259,7 +259,7 @@
   function pick(b) {
     holdPick = b.id;
     document.querySelectorAll('.fx-book').forEach(el => { const yes = el.dataset.id === b.id; el.classList.toggle('on', yes); el.setAttribute('aria-pressed', yes); });
-    $('fxInfo').innerHTML = `<h3 dir="auto">${esc(b.title)}</h3><p class="lbl cob" dir="auto">${metaLine(b)}</p><p>${esc(status(b))}</p>${b.notes ? `<p dir="auto">${esc(b.notes)}</p>` : ''}
+    $('fxInfo').innerHTML = `<h3 dir="auto">${esc(b.title)}</h3>${inArabic(b) ? `<p class="fx-ar" lang="ar" dir="rtl">${esc(inArabic(b))}</p>` : ''}<p class="lbl cob" dir="auto">${metaLine(b)}</p><p>${esc(status(b))}</p>${b.notes ? `<p dir="auto">${esc(b.notes)}</p>` : ''}
       <div class="acts">${ibtn('start', b, 'Pick it up again', 'أكمل المشاهدة', 'play', 'solid')}${b.status === 'paused' ? ibtn('drop', b, 'Drop it', 'اتركه', 'cross') : ibtn('want', b, 'Give it another chance', 'فرصة أخرى', 'keep')}${ibtn('look', b, 'Open', 'افتح', 'screen')}</div>`;
   }
 

@@ -114,6 +114,7 @@ html[dir=rtl] :is(.tk-in, .tk-stub) { direction: rtl; }
 @media (max-width: 560px) { .rr-names { padding-top: 8px; margin-bottom: 24px; } .rr-names span { font-size: 12.5px; } .rr-names b { -webkit-line-clamp: 6; } .rr-names [lang=ar] { font-size: 15px; } }
 .rr-marks i { min-width: 24px; height: 24px; border-radius: 50%; font-size: 12px; }
 .rr-marks .heart { color: var(--stop); border-color: var(--line); padding-top: 1px; }
+.fx-info p.fx-ar { margin: 0; font: 600 23px/1.25 var(--serif); color: var(--soft-ink); }
 .fx-book { width: 56px; }
 .fx-book.on { width: 200px; }
 
